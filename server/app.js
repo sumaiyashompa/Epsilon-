@@ -16,6 +16,7 @@ import {
   findUserById,
   findUserForSignin,
   findWorkspaceBySlug,
+  getDashboardSummary,
   getPostWithComments,
   getRoadmapColumns,
   listBoardPosts,
@@ -229,6 +230,26 @@ export function createApp() {
       });
 
       return res.json({ workspace, columns });
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/b/:slug/dashboard', optionalAuth, async (req, res) => {
+    try {
+      const workspace = await findWorkspaceBySlug(req.params.slug);
+      if (!workspace) {
+        return res.status(404).json({ error: 'Board not found.' });
+      }
+
+      const viewerUserId =
+        req.auth && req.auth.workspaceId === workspace.id ? req.auth.userId : null;
+      const summary = await getDashboardSummary({
+        workspaceId: workspace.id,
+        viewerUserId,
+      });
+
+      return res.json({ workspace, ...summary });
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }

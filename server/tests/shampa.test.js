@@ -229,4 +229,24 @@ describe('Shampa Requirements (FDBK-01, FDBK-05, FDBK-09)', () => {
     const missing = await api('/api/b/does-not-exist/roadmap');
     assert.equal(missing.status, 404);
   });
+
+  it('Dashboard: returns totals, status breakdown, top posts without hidden posts or emails', async () => {
+    const { pHidden } = await setupAcmeWithPosts();
+    const res = await api('/api/b/acme/dashboard');
+    assert.equal(res.status, 200);
+    assert.equal(res.data.totals.posts, 5);
+    assert.equal(res.data.totals.votes, 6);
+    assert.equal(res.data.totals.comments, 0);
+    assert.equal(res.data.status_counts['Under review'], 1);
+    assert.equal(res.data.status_counts.Planned, 1);
+    assert.equal(res.data.status_counts['In progress'], 1);
+    assert.equal(res.data.status_counts.Done, 2);
+    assert.equal(res.data.status_counts.Declined, 0);
+    assert.equal(res.data.top_posts[0].title, 'Export to Excel');
+    assert.ok(!res.data.top_posts.some((p) => p.id === pHidden.id));
+    assert.equal(res.data.top_posts[0].author.email, undefined);
+
+    const missing = await api('/api/b/does-not-exist/dashboard');
+    assert.equal(missing.status, 404);
+  });
 });

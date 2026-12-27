@@ -100,6 +100,15 @@ export async function fetchRoadmap(slug) {
   return data;
 }
 
+export async function fetchDashboard(slug) {
+  const res = await fetch(`/api/b/${encodeURIComponent(slug)}/dashboard`, {
+    headers: authHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Dashboard not found.');
+  return data;
+}
+
 export async function createBoardPost(slug, { title, description }) {
   const res = await fetch(`/api/b/${encodeURIComponent(slug)}/posts`, {
     method: 'POST',

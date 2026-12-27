@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 const NAV_TABS = [
   { id: 'board', label: 'Board', path: (slug) => `/b/${slug}` },
   { id: 'roadmap', label: 'Roadmap', path: (slug) => `/b/${slug}/roadmap` },
+  { id: 'dashboard', label: 'Dashboard', path: (slug) => `/b/${slug}/dashboard` },
 ];
 
 export function BoardNav({
@@ -77,7 +78,7 @@ export function BoardNav({
         </div>
       </div>
 
-      {/* Navigation tabs: Board / Roadmap */}
+      {/* Navigation tabs: Board / Roadmap / Dashboard */}
       <nav
         aria-label="Board sections"
         className="mt-4 flex items-center gap-1 border-b pb-3"

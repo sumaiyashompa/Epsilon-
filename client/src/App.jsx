@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { BoardView } from './components/BoardView';
 import { RoadmapView } from './components/RoadmapView';
+import { DashboardView } from './components/DashboardView';
 import { LogoBox } from './components/LogoBox';
 import { ThemeToggle } from './components/ThemeToggle';
 import {
@@ -30,7 +31,7 @@ function parseRoute() {
     };
   }
 
-  const subMatch = path.match(/^\/b\/([a-z0-9-]+)\/(roadmap)\/?$/i);
+  const subMatch = path.match(/^\/b\/([a-z0-9-]+)\/(roadmap|dashboard)\/?$/i);
   if (subMatch) {
     return {
       kind: 'board',
@@ -228,7 +229,8 @@ export function App() {
   }
 
   const showBoard = route.kind === 'board' && !route.authMode;
-  const isRoadmap = showBoard && route.tab === 'roadmap';
+  const isWideView =
+    showBoard && (route.tab === 'roadmap' || route.tab === 'dashboard');
   const isBoardAuth = route.kind === 'board' && Boolean(route.authMode);
 
   return (
@@ -246,24 +248,33 @@ export function App() {
         </div>
 
         {/* Band 1: Top Spacer */}
-        <GridBand wide={showBoard} extraWide={isRoadmap} className="h-14 sm:h-16" />
+        <GridBand wide={showBoard} extraWide={isWideView} className="h-14 sm:h-16" />
 
         {/* Band 2: Brand Logo with Pixel Animation */}
-        <GridBand wide={showBoard} extraWide={isRoadmap}>
+        <GridBand wide={showBoard} extraWide={isWideView}>
           <LogoBox theme={theme} />
         </GridBand>
 
         {checkingSession ? (
-          <GridBand wide={showBoard} extraWide={isRoadmap} withBottomLine={false} className="flex-1">
+          <GridBand wide={showBoard} extraWide={isWideView} withBottomLine={false} className="flex-1">
             <div className="flex items-center justify-center py-24">
               <Loader2 className="h-6 w-6 animate-spin text-[#fa5d19]" />
             </div>
           </GridBand>
         ) : showBoard ? (
           <>
-            <GridBand wide extraWide={isRoadmap}>
+            <GridBand wide extraWide={isWideView}>
               {route.tab === 'roadmap' ? (
                 <RoadmapView
+                  slug={route.slug}
+                  user={user}
+                  workspace={workspace}
+                  onNavigate={navigate}
+                  onRequireAuth={() => navigate(`/b/${route.slug}?view=signin`)}
+                  onSignOut={handleSignOut}
+                />
+              ) : route.tab === 'dashboard' ? (
+                <DashboardView
                   slug={route.slug}
                   user={user}
                   workspace={workspace}
@@ -283,7 +294,7 @@ export function App() {
                 />
               )}
             </GridBand>
-            <GridBand wide extraWide={isRoadmap} withBottomLine={false} className="flex-1" />
+            <GridBand wide extraWide={isWideView} withBottomLine={false} className="flex-1" />
           </>
         ) : (
           <>

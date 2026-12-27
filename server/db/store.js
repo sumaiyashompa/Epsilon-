@@ -394,6 +394,45 @@ export async function getRoadmapColumns({ workspaceId, viewerUserId }) {
   };
 }
 
+export async function getDashboardSummary({ workspaceId, viewerUserId }) {
+  const posts = await listBoardPosts({
+    workspaceId,
+    viewerUserId,
+    sort: 'votes',
+  });
+
+  const status_counts = {};
+  for (const status of VALID_STATUSES) {
+    status_counts[status] = 0;
+  }
+
+  let totalVotes = 0;
+  let totalComments = 0;
+  for (const post of posts) {
+    totalVotes += post.vote_count || 0;
+    totalComments += post.comment_count || 0;
+    if (status_counts[post.status] !== undefined) {
+      status_counts[post.status] += 1;
+    }
+  }
+
+  const top_posts = posts.slice(0, 5);
+  const recent_posts = [...posts]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 5);
+
+  return {
+    totals: {
+      posts: posts.length,
+      votes: totalVotes,
+      comments: totalComments,
+    },
+    status_counts,
+    top_posts,
+    recent_posts,
+  };
+}
+
 // Internal store helper for seeding and tests (not exposed as an HTTP route).
 export async function updatePostMetaInternal({
   workspaceId,
